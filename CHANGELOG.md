@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0](https://github.com/qanapi/qanapi-sdk-golang/compare/v1.9.0...v2.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove v2 routes and add v3 swap route
+
+### Features
+
+* remove v2 routes and add v3 swap route ([e03a448](https://github.com/qanapi/qanapi-sdk-golang/commit/e03a44822dc5fd31fbb0f4aa5df99c6475ed386a))
+* rename swap route ([75fe3e1](https://github.com/qanapi/qanapi-sdk-golang/commit/75fe3e12d2400cdd1c17a9927553233bf70361d1))
+* rename swap route ([a7f1ae3](https://github.com/qanapi/qanapi-sdk-golang/commit/a7f1ae381a0e713b60a12569e22f82dfaffd5cd2))
+
 ## 1.9.0 (2026-09-07)
 
 Full Changelog: [v1.8.0...v1.9.0](https://github.com/qanapi/qanapi-sdk-golang/compare/v1.8.0...v1.9.0)
