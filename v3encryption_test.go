@@ -89,7 +89,7 @@ func TestV3EncryptionEncryptWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestV3EncryptionSwaping(t *testing.T) {
+func TestV3EncryptionSwap(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -103,10 +103,10 @@ func TestV3EncryptionSwaping(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 		option.WithSubdomain("My-Subdomain"),
 	)
-	_, err := client.V3.Encryption.Swaping(
+	_, err := client.V3.Encryption.Swap(
 		context.TODO(),
 		"targetProxy",
-		qanapi.V3EncryptionSwapingParams{
+		qanapi.V3EncryptionSwapParams{
 			Proxy: "proxy",
 			Data:  []string{"qanapi:MQ:MDFreWVwc2hkMjE2d2N2dHlyZ3NtbXR0M2M:Un9XLlZVXEhQVK/+MiOAiw:$", "qanapi:MQ:MDFreWVwc2hkOTUwMTkwejUya3I5eHM4OGI:F9ArUSbZ9qrfjX7zN+Fk/Q:$", "qanapi:not-a-valid-encrypted-string"},
 		},
