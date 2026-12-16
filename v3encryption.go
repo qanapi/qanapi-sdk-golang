@@ -14,6 +14,7 @@ import (
 	"github.com/qanapi/qanapi-sdk-golang/internal/requestconfig"
 	"github.com/qanapi/qanapi-sdk-golang/option"
 	"github.com/qanapi/qanapi-sdk-golang/packages/param"
+	"github.com/qanapi/qanapi-sdk-golang/packages/respjson"
 )
 
 // V3EncryptionService contains methods and other services that help with
@@ -71,9 +72,70 @@ func (r *V3EncryptionService) Encrypt(ctx context.Context, proxy string, params 
 	return res, err
 }
 
+// Decrypts up to 100 strings with the source encryption configuration and encrypts
+// them again with the target encryption configuration. Each string keeps the
+// classification it was encrypted with, and the caller must have access to that
+// classification. A string that fails does not stop the others: it is returned as
+// null in "data" and reported in "errors" by its index in the request. The
+// x-qanapi-classification and x-qanapi-destination headers are not used by this
+// endpoint.
+func (r *V3EncryptionService) Swap(ctx context.Context, targetProxy string, params V3EncryptionSwapParams, opts ...option.RequestOption) (res *V3EncryptionSwapResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if params.Proxy == "" {
+		err = errors.New("missing required proxy parameter")
+		return nil, err
+	}
+	if targetProxy == "" {
+		err = errors.New("missing required targetProxy parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("v3/encryption/%s/swap/%s", params.Proxy, targetProxy)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	return res, err
+}
+
 type V3EncryptionDecryptResponse map[string]any
 
 type V3EncryptionEncryptResponse map[string]any
+
+type V3EncryptionSwapResponse struct {
+	// The swapped strings in the same order as the request. A failed string is null.
+	Data []string `json:"data" api:"required"`
+	// One entry for each string that failed. Empty when every string was swapped.
+	Errors []V3EncryptionSwapResponseError `json:"errors" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		Errors      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V3EncryptionSwapResponse) RawJSON() string { return r.JSON.raw }
+func (r *V3EncryptionSwapResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V3EncryptionSwapResponseError struct {
+	// The position of the failed string in the request's data array.
+	Index   int64  `json:"index" api:"required"`
+	Message string `json:"message" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Index       respjson.Field
+		Message     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V3EncryptionSwapResponseError) RawJSON() string { return r.JSON.raw }
+func (r *V3EncryptionSwapResponseError) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type V3EncryptionDecryptParams struct {
 	// A JSON object to decrypt fields on. A maximum depth of 32 is allowed.
@@ -102,5 +164,20 @@ func (r V3EncryptionEncryptParams) MarshalJSON() (data []byte, err error) {
 	return shimjson.Marshal(r.Data)
 }
 func (r *V3EncryptionEncryptParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V3EncryptionSwapParams struct {
+	Proxy string `path:"proxy" api:"required" json:"-"`
+	// The encrypted strings to swap, in any order.
+	Data []string `json:"data,omitzero" api:"required"`
+	paramObj
+}
+
+func (r V3EncryptionSwapParams) MarshalJSON() (data []byte, err error) {
+	type shadow V3EncryptionSwapParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V3EncryptionSwapParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }

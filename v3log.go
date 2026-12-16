@@ -209,21 +209,25 @@ type V3LogAPIResponseData struct {
 	ProxiedTo       string    `json:"proxied_to" api:"nullable"`
 	RequestID       string    `json:"request_id" api:"nullable"`
 	StatusCode      int64     `json:"status_code"`
+	// For a swap request, the configuration the data was encrypted to. Null for other
+	// requests.
+	TargetConfigurationID int64 `json:"target_configuration_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		APIKey          respjson.Field
-		APIKeyID        respjson.Field
-		ConfigurationID respjson.Field
-		CreatedAt       respjson.Field
-		Domain          respjson.Field
-		Endpoint        respjson.Field
-		Method          respjson.Field
-		Proxied         respjson.Field
-		ProxiedTo       respjson.Field
-		RequestID       respjson.Field
-		StatusCode      respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		APIKey                respjson.Field
+		APIKeyID              respjson.Field
+		ConfigurationID       respjson.Field
+		CreatedAt             respjson.Field
+		Domain                respjson.Field
+		Endpoint              respjson.Field
+		Method                respjson.Field
+		Proxied               respjson.Field
+		ProxiedTo             respjson.Field
+		RequestID             respjson.Field
+		StatusCode            respjson.Field
+		TargetConfigurationID respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -296,18 +300,20 @@ func (r *V3LogQanapiFlowResponse) UnmarshalJSON(data []byte) error {
 }
 
 type V3LogQanapiFlowResponseData struct {
-	Action          string    `json:"action"`
-	ConfigurationID int64     `json:"configuration_id" api:"nullable"`
-	CreatedAt       time.Time `json:"created_at" format:"date-time"`
-	Email           string    `json:"email" api:"nullable" format:"email"`
-	RequestID       string    `json:"request_id" api:"nullable"`
-	Type            string    `json:"type"`
+	Action          string                              `json:"action"`
+	ConfigurationID int64                               `json:"configuration_id" api:"nullable"`
+	CreatedAt       time.Time                           `json:"created_at" format:"date-time"`
+	Email           string                              `json:"email" api:"nullable" format:"email"`
+	Metadata        V3LogQanapiFlowResponseDataMetadata `json:"metadata" api:"nullable"`
+	RequestID       string                              `json:"request_id" api:"nullable"`
+	Type            string                              `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Action          respjson.Field
 		ConfigurationID respjson.Field
 		CreatedAt       respjson.Field
 		Email           respjson.Field
+		Metadata        respjson.Field
 		RequestID       respjson.Field
 		Type            respjson.Field
 		ExtraFields     map[string]respjson.Field
@@ -318,6 +324,24 @@ type V3LogQanapiFlowResponseData struct {
 // Returns the unmodified JSON received from the API
 func (r V3LogQanapiFlowResponseData) RawJSON() string { return r.JSON.raw }
 func (r *V3LogQanapiFlowResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V3LogQanapiFlowResponseDataMetadata struct {
+	GoogleResourceID string `json:"google_resource_id" api:"nullable"`
+	SmimeMessageID   string `json:"smime_message_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoogleResourceID respjson.Field
+		SmimeMessageID   respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V3LogQanapiFlowResponseDataMetadata) RawJSON() string { return r.JSON.raw }
+func (r *V3LogQanapiFlowResponseDataMetadata) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -457,31 +481,37 @@ type V3LogUnifiedResponseDataFullLogUnion struct {
 	RequestID string `json:"request_id"`
 	// This field is from variant [V3LogUnifiedResponseDataFullLogAPILog].
 	StatusCode int64 `json:"status_code"`
+	// This field is from variant [V3LogUnifiedResponseDataFullLogAPILog].
+	TargetConfigurationID int64 `json:"target_configuration_id"`
 	// This field is from variant [V3LogUnifiedResponseDataFullLogQanapiFlowLog].
 	Email string `json:"email"`
 	// This field is from variant [V3LogUnifiedResponseDataFullLogQanapiFlowLog].
+	Metadata V3LogUnifiedResponseDataFullLogQanapiFlowLogMetadata `json:"metadata"`
+	// This field is from variant [V3LogUnifiedResponseDataFullLogQanapiFlowLog].
 	Type string `json:"type"`
 	JSON struct {
-		Action          respjson.Field
-		Description     respjson.Field
-		IP              respjson.Field
-		Timestamp       respjson.Field
-		User            respjson.Field
-		When            respjson.Field
-		APIKey          respjson.Field
-		APIKeyID        respjson.Field
-		ConfigurationID respjson.Field
-		CreatedAt       respjson.Field
-		Domain          respjson.Field
-		Endpoint        respjson.Field
-		Method          respjson.Field
-		Proxied         respjson.Field
-		ProxiedTo       respjson.Field
-		RequestID       respjson.Field
-		StatusCode      respjson.Field
-		Email           respjson.Field
-		Type            respjson.Field
-		raw             string
+		Action                respjson.Field
+		Description           respjson.Field
+		IP                    respjson.Field
+		Timestamp             respjson.Field
+		User                  respjson.Field
+		When                  respjson.Field
+		APIKey                respjson.Field
+		APIKeyID              respjson.Field
+		ConfigurationID       respjson.Field
+		CreatedAt             respjson.Field
+		Domain                respjson.Field
+		Endpoint              respjson.Field
+		Method                respjson.Field
+		Proxied               respjson.Field
+		ProxiedTo             respjson.Field
+		RequestID             respjson.Field
+		StatusCode            respjson.Field
+		TargetConfigurationID respjson.Field
+		Email                 respjson.Field
+		Metadata              respjson.Field
+		Type                  respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -545,21 +575,25 @@ type V3LogUnifiedResponseDataFullLogAPILog struct {
 	ProxiedTo       string    `json:"proxied_to" api:"nullable"`
 	RequestID       string    `json:"request_id" api:"nullable"`
 	StatusCode      int64     `json:"status_code"`
+	// For a swap request, the configuration the data was encrypted to. Null for other
+	// requests.
+	TargetConfigurationID int64 `json:"target_configuration_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		APIKey          respjson.Field
-		APIKeyID        respjson.Field
-		ConfigurationID respjson.Field
-		CreatedAt       respjson.Field
-		Domain          respjson.Field
-		Endpoint        respjson.Field
-		Method          respjson.Field
-		Proxied         respjson.Field
-		ProxiedTo       respjson.Field
-		RequestID       respjson.Field
-		StatusCode      respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		APIKey                respjson.Field
+		APIKeyID              respjson.Field
+		ConfigurationID       respjson.Field
+		CreatedAt             respjson.Field
+		Domain                respjson.Field
+		Endpoint              respjson.Field
+		Method                respjson.Field
+		Proxied               respjson.Field
+		ProxiedTo             respjson.Field
+		RequestID             respjson.Field
+		StatusCode            respjson.Field
+		TargetConfigurationID respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -570,18 +604,20 @@ func (r *V3LogUnifiedResponseDataFullLogAPILog) UnmarshalJSON(data []byte) error
 }
 
 type V3LogUnifiedResponseDataFullLogQanapiFlowLog struct {
-	Action          string    `json:"action"`
-	ConfigurationID int64     `json:"configuration_id" api:"nullable"`
-	CreatedAt       time.Time `json:"created_at" format:"date-time"`
-	Email           string    `json:"email" api:"nullable" format:"email"`
-	RequestID       string    `json:"request_id" api:"nullable"`
-	Type            string    `json:"type"`
+	Action          string                                               `json:"action"`
+	ConfigurationID int64                                                `json:"configuration_id" api:"nullable"`
+	CreatedAt       time.Time                                            `json:"created_at" format:"date-time"`
+	Email           string                                               `json:"email" api:"nullable" format:"email"`
+	Metadata        V3LogUnifiedResponseDataFullLogQanapiFlowLogMetadata `json:"metadata" api:"nullable"`
+	RequestID       string                                               `json:"request_id" api:"nullable"`
+	Type            string                                               `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Action          respjson.Field
 		ConfigurationID respjson.Field
 		CreatedAt       respjson.Field
 		Email           respjson.Field
+		Metadata        respjson.Field
 		RequestID       respjson.Field
 		Type            respjson.Field
 		ExtraFields     map[string]respjson.Field
@@ -592,6 +628,24 @@ type V3LogUnifiedResponseDataFullLogQanapiFlowLog struct {
 // Returns the unmodified JSON received from the API
 func (r V3LogUnifiedResponseDataFullLogQanapiFlowLog) RawJSON() string { return r.JSON.raw }
 func (r *V3LogUnifiedResponseDataFullLogQanapiFlowLog) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V3LogUnifiedResponseDataFullLogQanapiFlowLogMetadata struct {
+	GoogleResourceID string `json:"google_resource_id" api:"nullable"`
+	SmimeMessageID   string `json:"smime_message_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		GoogleResourceID respjson.Field
+		SmimeMessageID   respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V3LogUnifiedResponseDataFullLogQanapiFlowLogMetadata) RawJSON() string { return r.JSON.raw }
+func (r *V3LogUnifiedResponseDataFullLogQanapiFlowLogMetadata) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
